@@ -35,7 +35,7 @@ async def search_knowledge(query: str) -> str:
             results.append({
                 "assetId": aid,
                 "title": doc.metadata.get("title", ""),
-                "content": doc.page_content[:300],
+                "content": doc.page_content,
                 "source": "semantic",
             })
 
