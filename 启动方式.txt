@@ -1,0 +1,64 @@
+===================================
+  Laplace 启动指南
+===================================
+
+前提条件：
+- PostgreSQL（启用 vector 扩展）
+- Elasticsearch 9.x（安装 IK 分词插件）
+- Node.js
+- Python 3.14 + uv
+
+===================================
+1. 启动后端（端口 8000）
+===================================
+
+cd backend
+uv sync
+fastapi dev src/main.py
+
+===================================
+2. 启动 Express（端口 4002）
+===================================
+
+cd express
+npm install
+npm run dev
+
+===================================
+3. 启动前端（端口 5173）
+===================================
+
+cd react
+npm install
+npm run dev
+
+===================================
+访问地址
+===================================
+
+前端：http://localhost:5173
+后端 API 文档：http://localhost:8000/docs
+
+===================================
+页面路由
+===================================
+
+/           主页（Live2D + 聊天）
+/thread     对话线程管理
+/knowledge  知识资产管理
+/memory     Agent 记忆
+/skill      技能管理
+/mcp        MCP 配置
+
+===================================
+测试知识资产 API
+===================================
+
+创建：
+curl -X POST http://localhost:8000/knowledge -H "Content-Type: application/json" -d "{\"title\":\"测试\",\"content\":\"这是一份测试文档\",\"tags\":[\"test\"]}"
+
+列表：
+curl http://localhost:8000/knowledge
+
+搜索：
+curl http://localhost:8000/knowledge/search?q=测试
