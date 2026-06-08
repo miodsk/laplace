@@ -33,13 +33,14 @@ all_tools = [*tools, memory_manage_tool, memory_search_tool]
 
 # 加载 MCP 工具（从 mcp.json 配置）
 import os
+
 MCP_CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "mcp.json")
 
 
 async def init_agent():
     """Initialize agent with MCP tools."""
     global agent, all_tools
-    
+
     try:
         mcp_tools = await get_mcp_tools(MCP_CONFIG)
         if mcp_tools:
@@ -47,11 +48,11 @@ async def init_agent():
             print(f"✅ Loaded {len(mcp_tools)} MCP tools")
     except Exception as e:
         print(f"⚠️ Failed to load MCP tools: {e}")
-    
+
     # 根据工具动态构建 prompt
     tool_names = [t.name for t in all_tools]
     DYNAMIC_PROMPT = build_prompt(tool_names)
-    
+
     agent = create_agent(
         model=llm,
         tools=all_tools,
@@ -81,9 +82,9 @@ async def agent_node(state: MessagesState, config: RunnableConfig):
     current_agent = await get_agent()
     messages = list(state.get("messages", []))
 
-    if should_compress(messages, max_tokens=900_000):
+    if should_compress(messages, max_tokens=900000):
         print("⚠️ Context compression triggered")
-        messages = compress_messages(messages, keep_recent=10, max_tokens=900_000, llm=llm)
+        messages = compress_messages(messages, keep_recent=10, max_tokens=900000, llm=llm)
 
     result = await current_agent.ainvoke(
         cast(MessagesState, cast(object, {

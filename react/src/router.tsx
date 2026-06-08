@@ -6,6 +6,7 @@ import MCP from './pages/MCP'
 import Skill from './pages/Skill'
 import Memory from './pages/Memory'
 import Knowledge from './pages/Knowledge'
+import Documents from './pages/Documents'
 import Live2D from './pages/Live2D.tsx'
 const router = createBrowserRouter([
   {
@@ -14,11 +15,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, Component: Home },
       { path: 'thread', Component: Thread },
-        {path:"live2d",Component:Live2D},
-      // { path: 'mcp', Component: MCP },
-      // { path: 'skill', Component: Skill },
-      // { path: 'memory', Component: Memory },
+      { path: 'mcp', Component: MCP },
+      { path: 'skill', Component: Skill },
+        {path: 'live2D', Component: Live2D},
+      { path: 'memory', Component: Memory },
       { path: 'knowledge', Component: Knowledge },
+      { path: 'documents', Component: Documents },
     ],
   },
 ])

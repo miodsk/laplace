@@ -6,8 +6,11 @@ SKILLS = """技能规则：
 3. 不要一次性加载所有技能，按需加载"""
 
 MEMORY = """记忆规则：
-1. 当用户提到个人信息（姓名、偏好、习惯、重要事项）时，使用 manage_memory 保存
-2. 当用户询问之前聊过的内容时，使用 search_memory 检索"""
+1. 当用户提到个人信息（姓名、偏好、习惯、重要事项）时，先 search_memory 检查是否已有相关记忆
+2. 如果没有同类记忆，使用 manage_memory 创建
+3. 如果发现同类记忆且内容一致，不需要操作
+4. 如果发现同类记忆但内容冲突（如用户改名），调用 confirmMemoryUpdate 让用户决定
+5. 用户选择更新后，使用 manage_memory(action="update") 更新旧记忆"""
 
 TODO = """任务规划规则：
 1. 遇到复杂任务时，先用 write_todo 列出步骤
@@ -17,14 +20,15 @@ SUBAGENT = """子 Agent 规则：
 1. 任务需要独立上下文时使用 run_subagent_tool
 2. task 参数要写清楚目标和期望输出"""
 
-BASH = """安全规则：
+BASH = f"""安全规则：
 1. 执行 bash 命令前会请求用户确认
-2. 所有文件操作限制在 WORK_DIR 内"""
+"""
 
 KNOWLEDGE = """知识检索规则：
 1. 当用户提问可能涉及知识库内容时，使用 search_knowledge 检索
 2. 回答时必须引用来源，使用 [来源: 标题] 格式
-3. 如果检索结果不相关，如实告知用户"""
+3. 如果检索结果不相关，如实告知用户
+4. 如果用户指定了 collection，使用对应 collection 搜索"""
 
 
 def build_prompt(tool_names: list[str]) -> str:

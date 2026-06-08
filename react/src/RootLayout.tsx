@@ -1,16 +1,17 @@
 import {NavLink, Outlet} from 'react-router'
-import {Bot, Home, MessageSquare, Server, BookOpen, Brain, Settings, PanelLeftClose, PanelLeft, BookMarked} from 'lucide-react'
+import {Bot, Home, MessageSquare, Server, BookOpen, Brain, Settings, PanelLeftClose, PanelLeft, BookMarked, FileText} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {useState} from 'react'
 
 const NAV_ITEMS = [
     {to: "/", icon: Home, label: "Home"},
     {to: "/thread", icon: MessageSquare, label: "Thread"},
-    {to: "/live2D", icon: MessageSquare, label: "Live2D"},
-    // {to: "/mcp", icon: Server, label: "MCP"},
-    // {to: "/skill", icon: BookOpen, label: "Skill"},
-    // {to: "/memory", icon: Brain, label: "Memory"},
+    {to: "/mcp", icon: Server, label: "MCP"},
+    {to: "/live2D", icon: Server, label: "Live2D"},
+    {to: "/skill", icon: BookOpen, label: "Skill"},
+    {to: "/memory", icon: Brain, label: "Memory"},
     {to: "/knowledge", icon: BookMarked, label: "Knowledge"},
+    {to: "/documents", icon: FileText, label: "Documents"},
 ]
 
 export default function RootLayout() {

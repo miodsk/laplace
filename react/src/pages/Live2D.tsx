@@ -3,7 +3,6 @@ import {z} from "zod";
 import {useRef} from "react";
 import {Live2DModel} from "untitled-pixi-live2d-engine/cubism-legacy";
 import Live2DViewer from "../components/live2D/Live2DViewer";
-import Live2DControls from "../components/live2D/Live2DControls";
 import {BashConfirm} from "../components/copilotkit/BashConfirm";
 import {TodoList, TodoUpdate} from "../components/copilotkit/TodoRenderer";
 import {KnowledgeSearchResults} from "../components/copilotkit/KnowledgeSearchResults";

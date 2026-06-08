@@ -1,31 +1,37 @@
-from langchain_postgres import PGVector
+from langchain_postgres import PGEngine, PGVectorStore
 from src.config.config import settings
 
-_vector_store: PGVector | None = None
+DEFAULT_COLLECTION = "knowledge_assets"
 
-COLLECTION_NAME = "knowledge_assets"
+_engine: PGEngine | None = None
+_stores: dict[str, PGVectorStore] = {}
 
 
-def get_vector_store() -> PGVector:
-    """Get or create the PGVector store singleton.
+def get_engine() -> PGEngine:
+    global _engine
+    if _engine is None:
+        _engine = PGEngine.from_connection_string(url=settings.ASYNC_POSTGRES_URL)
+    return _engine
 
-    langchain-postgres requires psycopg3 driver (postgresql+psycopg://).
-    Auto-converts connection string if needed.
-    """
-    global _vector_store
-    if _vector_store is None:
-        conn = settings.POSTGRES_URL
-        # Normalize to psycopg3 driver
-        if "+asyncpg" in conn:
-            conn = conn.replace("+asyncpg", "+psycopg")
-        elif conn.startswith("postgresql://"):
-            conn = conn.replace("postgresql://", "postgresql+psycopg://", 1)
 
+def vec_table_name(collection: str) -> str:
+    """Vector store table name. Prefix with vec_ to avoid conflict with SQLModel tables."""
+    return f"vec_{collection}"
+
+
+async def get_vector_store_async(collection: str = DEFAULT_COLLECTION) -> PGVectorStore:
+    """Get or create a PGVectorStore instance. Table must already exist."""
+    table = vec_table_name(collection)
+    if table not in _stores:
         from src.utils.embedding import get_embedding_model
-        _vector_store = PGVector(
-            embeddings=get_embedding_model(),
-            collection_name=COLLECTION_NAME,
-            connection=conn,
-            use_jsonb=True,
+        engine = get_engine()
+        _stores[table] = await PGVectorStore.create(
+            engine=engine,
+            table_name=table,
+            embedding_service=get_embedding_model(),
         )
-    return _vector_store
+    return _stores[table]
+
+
+def list_collections() -> list[str]:
+    return list(_stores.keys())

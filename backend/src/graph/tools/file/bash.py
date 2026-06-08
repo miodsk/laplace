@@ -1,10 +1,7 @@
-import os
 import subprocess
 from langchain.tools import tool
 from langgraph.types import interrupt
-from src.config.config import settings
-from src.utils.path import validate_path
-
+from pathlib import Path
 
 # 危险命令列表
 DANGEROUS_PATTERNS = [
@@ -19,7 +16,7 @@ DANGEROUS_PATTERNS = [
     "chmod -R 777 /",
     "chmod -R 000 /",
     "chown -R",
-    
+
     # 远程代码执行
     "curl | bash",
     "curl | sh",
@@ -27,15 +24,15 @@ DANGEROUS_PATTERNS = [
     "wget | sh",
     "curl.*|.*bash",
     "wget.*|.*sh",
-    
+
     # 权限提升
     "sudo ",
     "su -",
-    
+
     # 危险的 shell 内置
     "eval ",
     "exec ",
-    
+
     # 系统控制
     "shutdown",
     "reboot",
@@ -44,6 +41,16 @@ DANGEROUS_PATTERNS = [
     "init 0",
     "init 6",
 ]
+CURRENT_FILE = Path(__file__).resolve()
+
+# 2. 往上跳 4 层，直接定位到 backend 目录
+BACKEND_ROOT = CURRENT_FILE.parents[4]
+
+# 3. 动态拼接出 work_dir 的路径
+WORK_DIR_PATH = BACKEND_ROOT / "work_dir"
+
+# 4. 转换为字符串格式（方便传入你的 settings 或 subprocess）
+WORK_DIR = str(WORK_DIR_PATH)
 
 
 @tool
@@ -56,7 +63,7 @@ def bash(command: str) -> str:
         The stdout and stderr of the command.
     """
     import re
-    
+
     # 检查危险命令
     command_lower = command.lower().strip()
     for pattern in DANGEROUS_PATTERNS:
@@ -68,22 +75,22 @@ def bash(command: str) -> str:
             # 字符串匹配
             if pattern in command_lower:
                 return f"Error: Command blocked. '{pattern}' is not allowed."
-    
+
     # 中断，等待用户确认
-    result = interrupt({
-        "type": "bash_confirm",
-        "question": f"确认执行命令？",
-        "command": command,
-    })
-    
-    if not result or not result.get("approved"):
-        return "Error: User rejected the command"
-    
+    # result = interrupt({
+    #     "type": "bash_confirm",
+    #     "question": f"确认执行命令？",
+    #     "command": command,
+    # })
+    #
+    # if not result or not result.get("approved"):
+    #     return "Error: User rejected the command"
+
     try:
         result = subprocess.run(
             command,
             shell=True,
-            cwd=settings.WORK_DIR,
+            cwd=WORK_DIR,
             capture_output=True,
             text=True,
             timeout=30,

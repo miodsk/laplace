@@ -7,7 +7,10 @@ import Live2DControls from "../components/live2D/Live2DControls";
 import {BashConfirm} from "../components/copilotkit/BashConfirm";
 import {TodoList, TodoUpdate} from "../components/copilotkit/TodoRenderer";
 import {KnowledgeSearchResults} from "../components/copilotkit/KnowledgeSearchResults";
+import {ImageViewer} from "../components/copilotkit/ImageViewer";
+import {MemoryConflictHandler} from "../components/copilotkit/MemoryConflictHandler";
 import {useUserStore} from "../store/userStore";
+import {Card, CardContent} from "@/components/ui/card.tsx";
 
 export default function Home() {
     const modelRef = useRef<Live2DModel | null>(null);
@@ -15,14 +18,18 @@ export default function Home() {
 
     useInterrupt({
         agentId: "sakiko",
-        render: ({event, resolve}) => (
-            <BashConfirm
+        render: ({event, resolve}) => {
+            console.log('event',event)
+            const typed_event = JSON.parse(event.value)
+            return (
+                <BashConfirm
                 open={true}
-                command={event.value.command}
+                command={typed_event.command}
                 onApprove={() => resolve({approved: true})}
                 onReject={() => resolve({approved: false})}
             />
-        ),
+            )
+        },
     });
 
     useRenderTool({
@@ -88,9 +95,37 @@ export default function Home() {
             return <div></div>
         },
     });
+    useFrontendTool({
+  name: "show_image",
+  agentId: "sakiko",
+  description: "显示图片",
+  parameters: z.object({
+    path: z.string().describe("图片路径为/images/xxx.扩展名"),
+  }),
+  handler: async ({ path }) => {
+    return { path };   // ✅ 必须返回一个对象，render 才能拿到
+  },
+  render: ({ result, status }) => {
+    console.log('result', result);
 
+    if (status === "inProgress") {
+      return <div className="text-sm text-muted-foreground">正在加载图片...</div>;
+    }
+    if (status === "complete" && result) {
+      return (
+        <Card size="sm">
+          <CardContent className="p-0 overflow-hidden">
+            <img src={JSON.parse(result).path} alt="Generated" className="w-full h-auto rounded-lg"/>
+          </CardContent>
+        </Card>
+      );
+    }
+    return null;
+  },
+});
     return (
         <>
+            <MemoryConflictHandler/>
             {/*<div className="w-full relative" style={{height: "calc(100vh - 88px)"}}>*/}
             {/*    <Live2DViewer*/}
             {/*        modelPath="mask/model.json"*/}
@@ -99,7 +134,6 @@ export default function Home() {
             {/*</div>*/}
             <CopilotChat
                 threadId={threadId || undefined}
-                defaultOpen={true}
                 labels={{
                     modalHeaderTitle: "Assistant",
                     welcomeMessageText: "想和小祥说些什么?",

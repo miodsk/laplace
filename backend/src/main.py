@@ -10,13 +10,14 @@ from copilotkit import LangGraphAGUIAgent
 from fastapi.middleware.cors import CORSMiddleware
 from src.db.postgres import engine
 from sqlmodel import SQLModel, Field
-from src.models import User, KnowledgeAsset
+from src.models import User, KnowledgeAsset, Document, KnowledgeCollection
 from src.config.config import settings
 from neomodel import get_config
 from src.neo4j_models.first import User, Product
 from src.modules.user.router import router as thread_router
 from src.modules.agent.router import router as agent_router
 from src.modules.knowledge.router import router as knowledge_router
+from src.modules.documents.router import router as documents_router
 from src.db.elasticsearch import ensure_es_index, close_es
 
 config = get_config()
@@ -78,6 +79,7 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(thread_router)
 app.include_router(agent_router)
 app.include_router(knowledge_router)
+app.include_router(documents_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # 允许所有源

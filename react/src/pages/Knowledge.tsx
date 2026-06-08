@@ -70,21 +70,8 @@ export default function Knowledge() {
     }
 
     useEffect(() => {
-        let cancelled = false
-        const load = async () => {
-            setLoading(true)
-            try {
-                const res = await fetch(`${API}/knowledge`)
-                const data = await res.json()
-                if (!cancelled) setAssets(data.assets || [])
-            } catch {
-                if (!cancelled) setAssets([])
-            }
-            if (!cancelled) setLoading(false)
-        }
-        load()
-        return () => { cancelled = true }
-    }, []) // eslint-disable-line react-hooks/exhaustive-deps
+        fetchAssets()
+    }, [])
 
     return (
         <div className="space-y-6">

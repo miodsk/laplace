@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     BOCHA_API_KEY: str
     ASYNC_POSTGRES_URL: str
     ZHIPU_API_KEY: str
+    DASHSCOPE_API_KEY: str
     NEO4J_URI: str
     WORK_DIR: str
     ELASTICSEARCH_URL: str = "http://localhost:9201"

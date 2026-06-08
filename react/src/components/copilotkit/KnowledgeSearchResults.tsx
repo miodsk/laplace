@@ -8,6 +8,7 @@ interface SearchResult {
     title: string
     content: string
     source: string
+    score?: number
 }
 
 interface KnowledgeSearchResultsProps {
@@ -49,6 +50,11 @@ export function KnowledgeSearchResults({results}: KnowledgeSearchResultsProps) {
                                         {isSemantic ? <Sparkles className="h-2.5 w-2.5"/> : <Search className="h-2.5 w-2.5"/>}
                                         {isSemantic ? "语义" : "关键词"}
                                     </Badge>
+                                    {r.score != null && (
+                                        <Badge variant="outline" className="text-xs">
+                                            {(r.score * 100).toFixed(1)}%
+                                        </Badge>
+                                    )}
                                 </div>
                                 <p className="text-xs text-muted-foreground line-clamp-3">{r.content?.slice(0, 200)}</p>
                             </CardContent>
@@ -74,6 +80,11 @@ export function KnowledgeSearchResults({results}: KnowledgeSearchResultsProps) {
                                 <Badge variant={selected.source === "semantic" ? "default" : "secondary"} className="text-xs gap-1 shrink-0">
                                     {selected.source === "semantic" ? "语义" : "关键词"}
                                 </Badge>
+                                {selected.score != null && (
+                                    <Badge variant="outline" className="text-xs shrink-0">
+                                        {(selected.score * 100).toFixed(1)}%
+                                    </Badge>
+                                )}
                             </div>
                             <button
                                 className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-muted transition-colors shrink-0"
